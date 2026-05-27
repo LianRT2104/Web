@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoStore-Pro | Tu Tienda de Videojuegos</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/home.css">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header id="main-header">
+        <div class="logo">
+            <i class="fas fa-gamepad"></i> NeoStore-Pro
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="index.html" class="active">Inicio</a>
+            <a href="catalogo.html">Catálogo</a>
+            <a href="favoritos.html">Favoritos</a>
+        </nav>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="theme-toggle" title="Cambiar Tema">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="icon-btn" id="cart-toggle" title="Carrito">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" id="cart-count">0</span>
+            </button>
+            <a href="login.html" class="login-btn">
+                <i class="fas fa-user"></i> Login
+            </a>
+        </div>
+    </header>
+
+    <!-- CARRITO MODAL -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Tu Carrito</h3>
+            <button class="close-cart" id="close-cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Items se agregan dinámicamente -->
+        </div>
+        <div class="cart-total">
+            <span>Total: </span>
+            <span id="cart-total-price">$0.00</span>
+        </div>
+        <button class="checkout-btn">Proceder al Pago</button>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>¡Bienvenido a NeoStore-Pro!</h1>
+            <p>Los mejores videojuegos al mejor precio. Explora, filtra y compra tus títulos favoritos.</p>
+            <a href="catalogo.html" class="cta-btn">Ver Catálogo</a>
+        </div>
+    </section>
+
+    <!-- FILTROS ACORDEÓN -->
+<section class="filters-section">
+    <div class="container">
+        <h2><i class="fas fa-filter"></i> Filtrar por Plataforma</h2>
+        
+        <button class="accordion" onclick="window.location.href='catalogo.html'">
+            <span><i class="fas fa-th"></i> Todos</span>
+        </button>
+        <button class="accordion" onclick="window.location.href='catalogo.html?platform=ps4'">
+            <span><i class="fab fa-playstation"></i> PS4</span>
+        </button>
+        <button class="accordion" onclick="window.location.href='catalogo.html?platform=ps5'">
+            <span><i class="fab fa-playstation"></i> PS5</span>
+        </button>
+        <button class="accordion" onclick="window.location.href='catalogo.html?platform=xbox'">
+            <span><i class="fab fa-xbox"></i> Xbox</span>
+        </button>
+        <button class="accordion" onclick="window.location.href='catalogo.html?platform=pc'">
+            <span><i class="fas fa-desktop"></i> PC</span>
+        </button>
+        
+        <div class="panel" id="filter-panel">
+            <div class="products-grid" id="products-grid">
+                <!-- Productos se cargan dinámicamente -->
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2024 NeoStore-Pro. Todos los derechos reservados.</p>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/accordion.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

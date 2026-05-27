@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - NeoStore-Pro</title>
+    
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .cart-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .cart-title {
+            color: var(--accent-color);
+            margin-bottom: 30px;
+        }
+        
+        .cart-table {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        .cart-header-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr 0.5fr;
+            padding: 15px;
+            background: var(--secondary-bg);
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .cart-item-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr 0.5fr;
+            padding: 15px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .product-info-cart {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .product-img-cart {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qty-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 5px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .cart-summary {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            border-bottom: none;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .empty-cart i {
+            font-size: 80px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-header-row, .cart-item-row {
+                grid-template-columns: 2fr 1fr 1fr 1fr 0.5fr;
+                font-size: 12px;
+            }
+            
+            .product-info-cart {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-gamepad"></i> NeoStore-Pro
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="catalogo.html">Catálogo</a>
+            <a href="favoritos.html">Favoritos</a>
+        </nav>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div style="position: relative;">
+                <button class="icon-btn" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="user-greeting"></span>
+                <a href="login.html" class="login-btn" id="login-btn">
+                    <i class="fas fa-user"></i> Login
+                </a>
+                <button id="logout-btn" class="icon-btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="cart-container">
+        <h1 class="cart-title"><i class="fas fa-shopping-cart"></i> Mi Carrito de Compras</h1>
+        
+        <div id="cart-content"></div>
+        
+        <div class="cart-summary" id="cart-summary" style="display: none;">
+            <h3>Resumen de Compra</h3>
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total:</span>
+                <span id="total">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="realizarCheckout()">
+                <i class="fas fa-credit-card"></i> Proceder al Pago
+            </button>
+        </div>
+    </div>
+
+    <footer style="text-align: center; padding: 30px; margin-top: 50px; background: var(--card-bg);">
+        <p>&copy; 2024 NeoStore-Pro. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        let cart = [];
+        let currentUser = null;
+
+        function loadCart() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) cart = JSON.parse(savedCart);
+            renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const total = cart.reduce((sum, item) => sum + (item.cantidad || 1), 0);
+            document.querySelectorAll('.cart-count, #cart-count').forEach(el => {
+                if (el) el.textContent = total;
+            });
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function updateQuantity(index, change) {
+            if (cart[index]) {
+                const newQty = (cart[index].cantidad || 1) + change;
+                if (newQty <= 0) {
+                    removeFromCart(index);
+                } else {
+                    cart[index].cantidad = newQty;
+                    saveCart();
+                    renderCart();
+                }
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-content');
+            const summaryDiv = document.getElementById('cart-summary');
+            
+            if (!container) return;
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h2>Tu carrito está vacío</h2>
+                        <p>¡Explora nuestro catálogo y agrega tus juegos favoritos!</p>
+                        <a href="catalogo.html" class="checkout-btn" style="display: inline-block; text-decoration: none; padding: 12px 30px;">Ver Catálogo</a>
+                    </div>
+                `;
+                if (summaryDiv) summaryDiv.style.display = 'none';
+                return;
+            }
+            
+            if (summaryDiv) summaryDiv.style.display = 'block';
+            
+            let subtotal = 0;
+            let html = `
+                <div class="cart-table">
+                    <div class="cart-header-row">
+                        <div>Producto</div>
+                        <div>Precio</div>
+                        <div>Cantidad</div>
+                        <div>Subtotal</div>
+                        <div></div>
+                    </div>
+            `;
+            
+            cart.forEach((item, index) => {
+                const cantidad = item.cantidad || 1;
+                const itemSubtotal = item.precio * cantidad;
+                subtotal += itemSubtotal;
+                
+                html += `
+                    <div class="cart-item-row">
+                        <div class="product-info-cart">
+                            <img src="${item.imagen || 'https://via.placeholder.com/60x60?text=Game'}" class="product-img-cart">
+                            <div>
+                                <strong>${item.nombre}</strong>
+                            </div>
+                        </div>
+                        <div>$${item.precio.toFixed(2)}</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span>${cantidad}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                        </div>
+                        <div>$${itemSubtotal.toFixed(2)}</div>
+                        <div>
+                            <button class="remove-btn" onclick="removeFromCart(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            container.innerHTML = html;
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${subtotal.toFixed(2)}`;
+        }
+
+        function realizarCheckout() {
+            if (cart.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.precio * (item.cantidad || 1)), 0);
+            
+            if (confirm(`Total a pagar: $${total.toFixed(2)}\n¿Deseas confirmar la compra?`)) {
+                // Guardar en biblioteca (si hay usuario)
+                if (currentUser) {
+                    const libraries = JSON.parse(localStorage.getItem('userLibraries') || '{}');
+                    const userLibrary = libraries[currentUser.email] || [];
+                    
+                    cart.forEach(item => {
+                        if (!userLibrary.some(g => g.id === item.id)) {
+                            userLibrary.push({
+                                id: item.id,
+                                nombre: item.nombre,
+                                precio: item.precio,
+                                imagen: item.imagen,
+                                fecha: new Date().toISOString()
+                            });
+                        }
+                    });
+                    
+                    libraries[currentUser.email] = userLibrary;
+                    localStorage.setItem('userLibraries', JSON.stringify(libraries));
+                }
+                
+                // Vaciar carrito
+                cart = [];
+                saveCart();
+                renderCart();
+                alert('¡Compra realizada con éxito!');
+            }
+        }
+
+        function loadUser() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            updateUserUI();
+        }
+
+        function updateUserUI() {
+            const userGreeting = document.getElementById('user-greeting');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            if (currentUser) {
+                if (userGreeting) userGreeting.textContent = `👋 ${currentUser.nombre || currentUser.email.split('@')[0]}`;
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                if (userGreeting) userGreeting.textContent = '';
+                if (loginBtn) loginBtn.style.display = 'block';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCart();
+            loadUser();
+            initTheme();
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    localStorage.removeItem('currentUser');
+                    location.reload();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+version: "3"
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - api-gateway
+
+  auth-service:
+    build: ./Backend/auth-service
+    ports:
+      - "3001:3001"
+
+  catalog-service:
+    build: ./Backend/catalog-service
+    ports:
+      - "3002:3002"
+
+  cart-service:
+    build: ./Backend/cart-service
+    ports:
+      - "3003:3003"
+
+  favorite-service:
+    build: ./Backend/favorite-service
+    ports:
+      - "3004:3004"
+
+  api-gateway:
+    build: ./Backend/api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - catalog-service
+      - cart-service
+      - favorite-service

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Favoritos - NeoStore-Pro</title>
+    
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .favorite-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        
+        .favorite-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+        
+        .favorite-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .favorite-info {
+            padding: 15px;
+        }
+        
+        .favorite-title {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        
+        .favorite-price {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .empty-favorites {
+            text-align: center;
+            padding: 80px 20px;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-favorites i {
+            font-size: 80px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .remove-fav-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #ff4757;
+        }
+        
+        .add-cart-btn {
+            flex: 1;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .cart-modal {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 320px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+            z-index: 1001;
+        }
+        
+        .cart-modal.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-gamepad"></i> NeoStore-Pro
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="catalogo.html">Catálogo</a>
+            <a href="favoritos.html" class="active">Favoritos</a>
+        </nav>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div style="position: relative;">
+                <button class="icon-btn" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="user-greeting"></span>
+                <a href="login.html" class="login-btn" id="login-btn">
+                    <i class="fas fa-user"></i> Login
+                </a>
+                <button id="logout-btn" class="icon-btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MODAL CARRITO -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header" style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <h3><i class="fas fa-shopping-cart"></i> Mi Carrito</h3>
+            <button id="close-cart" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <div id="cart-items-list"></div>
+        <div class="cart-total" style="margin-top: 15px; text-align: right; font-weight: bold;">
+            Total: <span id="cart-modal-total">$0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="location.href='carrito.html'" style="width: 100%; margin-top: 15px; padding: 10px; background: var(--accent-color); border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Ver Carrito</button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+        <h1 style="color: var(--accent-color); margin-bottom: 10px;"><i class="fas fa-heart"></i> Mis Juegos Favoritos</h1>
+        <p style="margin-bottom: 30px;">Tus juegos guardados para comprar después</p>
+        
+        <div id="favorites-container" class="favorites-grid"></div>
+    </div>
+
+    <footer style="text-align: center; padding: 30px; margin-top: 50px; background: var(--card-bg);">
+        <p>&copy; 2024 NeoStore-Pro. Todos los derechos reservados.</p>
+        <div class="social-links" style="margin-top: 10px;">
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-facebook"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-instagram"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // ======================== DATOS DE JUEGOS ========================
+        const juegos = [
+            { id: 1, nombre: "Elden Ring", precio: 59.99, img: "assets/img/games/elden-ring.jpg" },
+            { id: 2, nombre: "Borderlands 3", precio: 39.99, img: "assets/img/games/borderlands-3.jpg" },
+            { id: 3, nombre: "Resident Evil 4", precio: 49.99, img: "assets/img/games/resident-evil.jpg" },
+            { id: 4, nombre: "Dragon Ball Sparking Zero", precio: 69.99, img: "assets/img/games/dragon-ball.jpg" },
+            { id: 5, nombre: "God of War Ragnarök", precio: 59.99, img: "assets/img/games/god-of-war.jpg" },
+            { id: 6, nombre: "Halo Infinite", precio: 29.99, img: "assets/img/games/halo.jpg" },
+            { id: 7, nombre: "Call of Duty MWIII", precio: 69.99, img: "assets/img/games/call-of-duty.jpg" },
+            { id: 8, nombre: "FC 26", precio: 59.99, img: "assets/img/games/fc-26.jpg" }
+        ];
+
+        // ======================== VARIABLES GLOBALES ========================
+        let favorites = [];
+        let cart = [];
+        let currentUser = null;
+
+        // ======================== FUNCIONES DE CARGA ========================
+        function loadData() {
+            const savedFavs = localStorage.getItem('favorites');
+            if (savedFavs) favorites = JSON.parse(savedFavs);
+            
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) cart = JSON.parse(savedCart);
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            
+            updateCartCount();
+            updateUserUI();
+            renderFavorites();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            renderCartModal();
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        }
+
+        function updateCartCount() {
+            const total = cart.reduce((sum, item) => sum + (item.cantidad || 1), 0);
+            document.querySelectorAll('.cart-count, #cart-count').forEach(el => {
+                if (el) el.textContent = total;
+            });
+        }
+
+        function updateUserUI() {
+            const userGreeting = document.getElementById('user-greeting');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            if (currentUser) {
+                if (userGreeting) userGreeting.textContent = `👋 ${currentUser.nombre || currentUser.email.split('@')[0]}`;
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                if (userGreeting) userGreeting.textContent = '';
+                if (loginBtn) loginBtn.style.display = 'block';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        // ======================== FUNCIONES CARRITO (SIN LOGIN) ========================
+        function addToCart(juego) {
+            // ✅ ELIMINADA la validación de login
+            const existente = cart.find(item => item.id === juego.id);
+            if (existente) {
+                existente.cantidad = (existente.cantidad || 1) + 1;
+            } else {
+                cart.push({
+                    id: juego.id,
+                    nombre: juego.nombre,
+                    precio: juego.precio,
+                    imagen: juego.img,
+                    cantidad: 1
+                });
+            }
+            saveCart();
+            renderCartModal();
+            mostrarNotificacion(`${juego.nombre} agregado al carrito`, 'success');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const container = document.getElementById('cart-items-list');
+            const totalSpan = document.getElementById('cart-modal-total');
+            
+            if (!container) return;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px;">Carrito vacío</p>';
+                if (totalSpan) totalSpan.textContent = '$0.00';
+                return;
+            }
+            
+            let total = 0;
+            container.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const cantidad = item.cantidad || 1;
+                const subtotal = item.precio * cantidad;
+                total += subtotal;
+                
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.nombre}</strong><br>
+                        $${item.precio} x ${cantidad}
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (totalSpan) totalSpan.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // ======================== FUNCIONES FAVORITOS ========================
+        function removeFromFavorites(juegoId) {
+            favorites = favorites.filter(f => f.id !== juegoId);
+            saveFavorites();
+            renderFavorites();
+            mostrarNotificacion('Eliminado de favoritos', 'info');
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favorites-container');
+            
+            if (!container) return;
+            
+            if (favorites.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-favorites">
+                        <i class="fas fa-heart"></i>
+                        <h2>No tienes juegos favoritos</h2>
+                        <p>Explora el catálogo y agrega tus juegos favoritos</p>
+                        <a href="catalogo.html" class="add-cart-btn" style="display: inline-block; margin-top: 20px; text-decoration: none; padding: 12px 24px;">Ver Catálogo</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            favorites.forEach(juego => {
+                const card = document.createElement('div');
+                card.className = 'favorite-card';
+                card.innerHTML = `
+                    <img src="${juego.img}" class="favorite-img" onerror="this.src='https://via.placeholder.com/300x180?text=Game'">
+                    <div class="favorite-info">
+                        <h3 class="favorite-title">${juego.nombre}</h3>
+                        <div class="favorite-price">$${juego.precio.toFixed(2)}</div>
+                        <div class="action-buttons">
+                            <button class="remove-fav-btn" onclick="removeFromFavorites(${juego.id})">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                            <button class="add-cart-btn" onclick="addToCart({
+                                id: ${juego.id},
+                                nombre: '${juego.nombre}',
+                                precio: ${juego.precio},
+                                img: '${juego.img}'
+                            })">
+                                <i class="fas fa-cart-plus"></i> Comprar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ======================== NOTIFICACIONES ========================
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: ${tipo === 'success' ? '#00d68f' : '#ffa502'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 1002;
+                animation: slideIn 0.3s ease;
+            `;
+            notif.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${mensaje}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2500);
+        }
+
+        // ======================== TEMA OSCURO/CLARO ========================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            }
+        }
+
+        // ======================== MODAL CARRITO ========================
+        function initCartModal() {
+            const cartToggle = document.getElementById('cart-toggle');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCart = document.getElementById('close-cart');
+            
+            if (cartToggle && cartModal) {
+                cartToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    cartModal.classList.toggle('show');
+                    renderCartModal();
+                });
+                if (closeCart) {
+                    closeCart.addEventListener('click', () => cartModal.classList.remove('show'));
+                }
+                document.addEventListener('click', (e) => {
+                    if (cartModal.classList.contains('show') && 
+                        !cartModal.contains(e.target) && 
+                        !cartToggle.contains(e.target)) {
+                        cartModal.classList.remove('show');
+                    }
+                });
+            }
+        }
+
+        // ======================== INICIALIZACIÓN ========================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initTheme();
+            initCartModal();
+        });
+    </script>
+</body>
+</html>

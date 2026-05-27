@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - NeoStore-Pro</title>
+    
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+        
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 15px;
+        }
+        
+        .product-title {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        
+        .product-price {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .favorite-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #ff4757;
+        }
+        
+        .add-btn {
+            flex: 1;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .cart-modal {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 320px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+            z-index: 1001;
+        }
+        
+        .cart-modal.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+        }
+        
+        .filters-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            height: fit-content;
+        }
+        
+        .filter-group {
+            margin-bottom: 25px;
+        }
+        
+        .catalog-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .price-range input {
+            width: 100%;
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .catalog-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-gamepad"></i> NeoStore-Pro
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="catalogo.html" class="active">Catálogo</a>
+            <a href="favoritos.html">Favoritos</a>
+        </nav>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div style="position: relative;">
+                <button class="icon-btn" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="user-greeting"></span>
+                <a href="login.html" class="login-btn" id="login-btn">
+                    <i class="fas fa-user"></i> Login
+                </a>
+                <button id="logout-btn" class="icon-btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MODAL CARRITO -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header" style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <h3><i class="fas fa-shopping-cart"></i> Mi Carrito</h3>
+            <button id="close-cart" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <div id="cart-items-list"></div>
+        <div class="cart-total" style="margin-top: 15px; text-align: right; font-weight: bold;">
+            Total: <span id="cart-modal-total">$0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="location.href='carrito.html'" style="width: 100%; margin-top: 15px; padding: 10px; background: var(--accent-color); border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Ver Carrito</button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="catalog-header">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+            <div class="catalog-title">
+                <h1><i class="fas fa-store"></i> Catálogo de Juegos</h1>
+                <p>Encuentra tus títulos favoritos al mejor precio</p>
+            </div>
+            
+            <div class="catalog-controls" style="display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+                <div class="search-box" style="flex: 1; position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%);"></i>
+                    <input type="text" id="search-input" placeholder="Buscar juego..." style="width: 100%; padding: 12px 15px 12px 45px; border-radius: 25px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);">
+                </div>
+                
+                <select id="sort-select" style="padding: 12px 20px; border-radius: 25px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);">
+                    <option value="default">Ordenar por</option>
+                    <option value="price-low">Precio: Menor a Mayor</option>
+                    <option value="price-high">Precio: Mayor a Menor</option>
+                    <option value="name">Nombre: A-Z</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="catalog-main">
+        <div class="catalog-layout">
+            <!-- FILTROS -->
+            <aside class="filters-panel">
+                <div class="filter-group">
+                    <h3><i class="fas fa-gamepad"></i> Plataforma</h3>
+                    <div class="filter-options" style="display: flex; flex-direction: column; gap: 10px;">
+                        <label><input type="checkbox" class="platform-filter" value="ps4" checked> PS4</label>
+                        <label><input type="checkbox" class="platform-filter" value="ps5" checked> PS5</label>
+                        <label><input type="checkbox" class="platform-filter" value="xbox" checked> Xbox</label>
+                        <label><input type="checkbox" class="platform-filter" value="pc" checked> PC</label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3><i class="fas fa-dollar-sign"></i> Precio</h3>
+                    <div class="price-range">
+                        <input type="range" id="price-min" min="0" max="100" value="0">
+                        <input type="range" id="price-max" min="0" max="100" value="100">
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                            <span id="price-min-display">$0</span>
+                            <span id="price-max-display">$100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="clear-filters" style="width: 100%; padding: 12px; background: none; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-times"></i> Limpiar Filtros
+                </button>
+            </aside>
+
+            <!-- PRODUCTOS -->
+            <main class="products-section">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <span id="products-count">Cargando productos...</span>
+                </div>
+                <div class="products-grid" id="products-grid"></div>
+            </main>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 30px; margin-top: 50px; background: var(--card-bg);">
+        <p>&copy; 2024 NeoStore-Pro. Todos los derechos reservados.</p>
+        <div class="social-links" style="margin-top: 10px;">
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-facebook"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-instagram"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // ======================== DATOS DE JUEGOS ========================
+        const juegos = [
+            { id: 1, nombre: "Elden Ring", precio: 59.99, plataforma: ["ps4","ps5","xbox","pc"], img: "assets/img/games/elden-ring.jpg" },
+            { id: 2, nombre: "Borderlands 3", precio: 39.99, plataforma: ["ps4","ps5","xbox","pc"], img: "assets/img/games/borderlands-3.jpg" },
+            { id: 3, nombre: "Resident Evil 4", precio: 49.99, plataforma: ["ps4","ps5","xbox","pc"], img: "assets/img/games/resident-evil.jpg" },
+            { id: 4, nombre: "Dragon Ball Sparking Zero", precio: 69.99, plataforma: ["ps5","xbox","pc"], img: "assets/img/games/dragon-ball.jpg" },
+            { id: 5, nombre: "God of War Ragnarök", precio: 59.99, plataforma: ["ps5","pc"], img: "assets/img/games/god-of-war.jpg" },
+            { id: 6, nombre: "Halo Infinite", precio: 29.99, plataforma: ["xbox","pc"], img: "assets/img/games/halo.jpg" },
+            { id: 7, nombre: "Call of Duty MWIII", precio: 69.99, plataforma: ["ps4","ps5","xbox","pc"], img: "assets/img/games/call-of-duty.jpg" },
+            { id: 8, nombre: "FC 26", precio: 59.99, plataforma: ["ps4","ps5","xbox","pc"], img: "assets/img/games/fc-26.jpg" }
+        ];
+
+        // ======================== VARIABLES GLOBALES ========================
+        let cart = [];
+        let favorites = [];
+        let currentUser = null;
+
+        // ======================== FUNCIONES DE CARGA ========================
+        function loadData() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) cart = JSON.parse(savedCart);
+            
+            const savedFavs = localStorage.getItem('favorites');
+            if (savedFavs) favorites = JSON.parse(savedFavs);
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            
+            updateCartCount();
+            updateUserUI();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            renderCartModal();
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        }
+
+        function updateCartCount() {
+            const total = cart.reduce((sum, item) => sum + (item.cantidad || 1), 0);
+            document.querySelectorAll('.cart-count, #cart-count').forEach(el => {
+                if (el) el.textContent = total;
+            });
+        }
+
+        function updateUserUI() {
+            const userGreeting = document.getElementById('user-greeting');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            if (currentUser) {
+                if (userGreeting) userGreeting.textContent = `👋 ${currentUser.nombre || currentUser.email.split('@')[0]}`;
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                if (userGreeting) userGreeting.textContent = '';
+                if (loginBtn) loginBtn.style.display = 'block';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        // ======================== FUNCIONES CARRITO (SIN LOGIN) ========================
+        function addToCart(juego) {
+            // ✅ ELIMINADA la validación de login - ahora cualquiera puede agregar
+            const existente = cart.find(item => item.id === juego.id);
+            if (existente) {
+                existente.cantidad = (existente.cantidad || 1) + 1;
+            } else {
+                cart.push({
+                    id: juego.id,
+                    nombre: juego.nombre,
+                    precio: juego.precio,
+                    imagen: juego.img,
+                    cantidad: 1
+                });
+            }
+            saveCart();
+            renderCartModal();
+            mostrarNotificacion(`${juego.nombre} agregado al carrito`, 'success');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const container = document.getElementById('cart-items-list');
+            const totalSpan = document.getElementById('cart-modal-total');
+            
+            if (!container) return;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px;">Carrito vacío</p>';
+                if (totalSpan) totalSpan.textContent = '$0.00';
+                return;
+            }
+            
+            let total = 0;
+            container.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const cantidad = item.cantidad || 1;
+                const subtotal = item.precio * cantidad;
+                total += subtotal;
+                
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.nombre}</strong><br>
+                        $${item.precio} x ${cantidad}
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (totalSpan) totalSpan.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // ======================== FUNCIONES FAVORITOS ========================
+        function toggleFavorite(juegoId) {
+            const index = favorites.findIndex(f => f.id === juegoId);
+            if (index === -1) {
+                const juego = juegos.find(j => j.id === juegoId);
+                favorites.push(juego);
+                mostrarNotificacion(`${juego.nombre} agregado a favoritos`, 'success');
+            } else {
+                favorites.splice(index, 1);
+                mostrarNotificacion('Eliminado de favoritos', 'info');
+            }
+            saveFavorites();
+            renderizarProductos();
+        }
+
+        function isFavorite(juegoId) {
+            return favorites.some(f => f.id === juegoId);
+        }
+
+        // ======================== RENDERIZAR PRODUCTOS ========================
+        let productosFiltrados = [...juegos];
+
+        function filtrarProductos() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const plataformasSeleccionadas = Array.from(document.querySelectorAll('.platform-filter:checked')).map(cb => cb.value);
+            const minPrice = parseFloat(document.getElementById('price-min').value);
+            const maxPrice = parseFloat(document.getElementById('price-max').value);
+            
+            productosFiltrados = juegos.filter(juego => {
+                const matchesSearch = juego.nombre.toLowerCase().includes(searchTerm);
+                const matchesPlatform = plataformasSeleccionadas.some(p => juego.plataforma.includes(p));
+                const matchesPrice = juego.precio >= minPrice && juego.precio <= maxPrice;
+                return matchesSearch && matchesPlatform && matchesPrice;
+            });
+            
+            const sortValue = document.getElementById('sort-select').value;
+            if (sortValue === 'price-low') productosFiltrados.sort((a,b) => a.precio - b.precio);
+            if (sortValue === 'price-high') productosFiltrados.sort((a,b) => b.precio - a.precio);
+            if (sortValue === 'name') productosFiltrados.sort((a,b) => a.nombre.localeCompare(b.nombre));
+            
+            renderizarProductos();
+        }
+
+        function renderizarProductos() {
+            const grid = document.getElementById('products-grid');
+            const countSpan = document.getElementById('products-count');
+            
+            if (!grid) return;
+            
+            if (productosFiltrados.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 60px;">No se encontraron juegos</div>';
+                if (countSpan) countSpan.textContent = '0 productos';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            productosFiltrados.forEach(juego => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${juego.img}" class="product-img" onerror="this.src='https://via.placeholder.com/300x180?text=Game'">
+                    <div class="product-info">
+                        <h3 class="product-title">${juego.nombre}</h3>
+                        <div class="product-price">$${juego.precio.toFixed(2)}</div>
+                        <div class="action-buttons">
+                            <button class="favorite-btn" onclick="toggleFavorite(${juego.id})">
+                                <i class="${isFavorite(juego.id) ? 'fas' : 'far'} fa-heart"></i>
+                            </button>
+                            <button class="add-btn" onclick="addToCart({
+                                id: ${juego.id},
+                                nombre: '${juego.nombre}',
+                                precio: ${juego.precio},
+                                img: '${juego.img}'
+                            })">
+                                <i class="fas fa-cart-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            if (countSpan) countSpan.textContent = `${productosFiltrados.length} productos`;
+        }
+
+        // ======================== NOTIFICACIONES ========================
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: ${tipo === 'success' ? '#00d68f' : '#ffa502'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 1002;
+                animation: slideIn 0.3s ease;
+            `;
+            notif.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${mensaje}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2500);
+        }
+
+        // ======================== TEMA OSCURO/CLARO ========================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            }
+        }
+
+        // ======================== MODAL CARRITO ========================
+        function initCartModal() {
+            const cartToggle = document.getElementById('cart-toggle');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCart = document.getElementById('close-cart');
+            
+            if (cartToggle && cartModal) {
+                cartToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    cartModal.classList.toggle('show');
+                    renderCartModal();
+                });
+                if (closeCart) {
+                    closeCart.addEventListener('click', () => cartModal.classList.remove('show'));
+                }
+                document.addEventListener('click', (e) => {
+                    if (cartModal.classList.contains('show') && 
+                        !cartModal.contains(e.target) && 
+                        !cartToggle.contains(e.target)) {
+                        cartModal.classList.remove('show');
+                    }
+                });
+            }
+        }
+
+        // ======================== INICIALIZACIÓN ========================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initTheme();
+            initCartModal();
+            renderizarProductos();
+            
+            // Event listeners
+            document.getElementById('search-input').addEventListener('input', filtrarProductos);
+            document.getElementById('sort-select').addEventListener('change', filtrarProductos);
+            document.querySelectorAll('.platform-filter').forEach(cb => cb.addEventListener('change', filtrarProductos));
+            document.getElementById('price-min').addEventListener('input', (e) => {
+                document.getElementById('price-min-display').textContent = `$${e.target.value}`;
+                filtrarProductos();
+            });
+            document.getElementById('price-max').addEventListener('input', (e) => {
+                document.getElementById('price-max-display').textContent = `$${e.target.value}`;
+                filtrarProductos();
+            });
+            document.getElementById('clear-filters').addEventListener('click', () => {
+                document.getElementById('search-input').value = '';
+                document.querySelectorAll('.platform-filter').forEach(cb => cb.checked = true);
+                document.getElementById('price-min').value = 0;
+                document.getElementById('price-max').value = 100;
+                document.getElementById('price-min-display').textContent = '$0';
+                document.getElementById('price-max-display').textContent = '$100';
+                filtrarProductos();
+            });
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    localStorage.removeItem('currentUser');
+                    location.reload();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

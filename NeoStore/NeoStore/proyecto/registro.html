@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - NeoStore-Pro</title>
+    
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .auth-container {
+            min-height: calc(100vh - 200px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-header i {
+            font-size: 50px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+        
+        .auth-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+        
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .form-group label i {
+            margin-right: 8px;
+            color: var(--accent-color);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0,255,136,0.2);
+        }
+        
+        .password-input {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .toggle-password:hover {
+            color: var(--accent-color);
+        }
+        
+        .terms {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        
+        .terms a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        .terms a:hover {
+            text-decoration: underline;
+        }
+        
+        .register-btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            color: #000;
+        }
+        
+        .register-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,255,136,0.3);
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: var(--text-muted);
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+        
+        .divider span {
+            padding: 0 15px;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .login-link a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #ff4757;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .password-strength {
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .strength-weak { color: #ff4757; }
+        .strength-medium { color: #ffa502; }
+        .strength-strong { color: #00d68f; }
+        
+        /* Modal carrito */
+        .cart-modal {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 320px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+            z-index: 1001;
+        }
+        
+        .cart-modal.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-gamepad"></i> NeoStore-Pro
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="catalogo.html">Catálogo</a>
+            <a href="favoritos.html">Favoritos</a>
+        </nav>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div style="position: relative;">
+                <button class="icon-btn" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="user-greeting"></span>
+                <a href="login.html" class="login-btn" id="login-btn">
+                    <i class="fas fa-user"></i> Login
+                </a>
+                <button id="logout-btn" class="icon-btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MODAL CARRITO -->
+    <div class="cart-modal" id="cart-modal">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <h3><i class="fas fa-shopping-cart"></i> Mi Carrito</h3>
+            <button id="close-cart" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-color);">&times;</button>
+        </div>
+        <div id="cart-items-list"></div>
+        <div style="margin-top: 15px; text-align: right; font-weight: bold; color: var(--accent-color);">
+            Total: <span id="cart-modal-total">$0.00</span>
+        </div>
+        <button onclick="location.href='carrito.html'" style="width: 100%; margin-top: 15px; padding: 10px; background: var(--accent-color); border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: #000;">Ver Carrito</button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-user-plus"></i>
+                <h1>Crear Cuenta</h1>
+                <p>Regístrate y empieza a comprar hoy</p>
+            </div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Nombre Completo</label>
+                    <input type="text" id="register-name" placeholder="Tu nombre" required>
+                    <span class="error-message" id="name-error"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Correo Electrónico</label>
+                    <input type="email" id="register-email" placeholder="ejemplo@email.com" required>
+                    <span class="error-message" id="email-error"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Contraseña</label>
+                    <div class="password-input">
+                        <input type="password" id="register-password" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('register-password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength" id="password-strength"></div>
+                    <span class="error-message" id="password-error"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Confirmar Contraseña</label>
+                    <div class="password-input">
+                        <input type="password" id="register-confirm" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('register-confirm')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="confirm-error"></span>
+                </div>
+                
+                <label class="terms">
+                    <input type="checkbox" id="terms-checkbox" required>
+                    <span>Acepto los <a href="#">Términos y Condiciones</a></span>
+                </label>
+                
+                <button type="submit" class="register-btn-submit">
+                    <i class="fas fa-user-plus"></i> Registrarse
+                </button>
+            </form>
+            
+            <div class="divider">
+                <span>¿Ya tienes cuenta?</span>
+            </div>
+            
+            <div class="login-link">
+                <a href="login.html">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer style="text-align: center; padding: 30px; margin-top: 50px; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2024 NeoStore-Pro. Todos los derechos reservados.</p>
+        <div class="social-links" style="margin-top: 10px;">
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-facebook"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color: var(--text-color); margin: 0 10px;"><i class="fab fa-instagram"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // ======================== CARRITO ========================
+        let cart = [];
+        
+        function loadCart() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) cart = JSON.parse(savedCart);
+            updateCartCount();
+        }
+        
+        function updateCartCount() {
+            const total = cart.reduce((sum, item) => sum + (item.cantidad || 1), 0);
+            document.querySelectorAll('.cart-count, #cart-count').forEach(el => {
+                if (el) el.textContent = total;
+            });
+        }
+        
+        function renderCartModal() {
+            const container = document.getElementById('cart-items-list');
+            const totalSpan = document.getElementById('cart-modal-total');
+            
+            if (!container) return;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: var(--text-muted);">Carrito vacío</p>';
+                if (totalSpan) totalSpan.textContent = '$0.00';
+                return;
+            }
+            
+            let total = 0;
+            container.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const cantidad = item.cantidad || 1;
+                const subtotal = item.precio * cantidad;
+                total += subtotal;
+                
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.nombre}</strong><br>
+                        $${item.precio} x ${cantidad}
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (totalSpan) totalSpan.textContent = `$${total.toFixed(2)}`;
+        }
+        
+        window.removeFromCart = function(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+            renderCartModal();
+        };
+        
+        // ======================== REGISTRO ========================
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            const strengthDiv = document.getElementById('password-strength');
+            
+            if (strength <= 2) {
+                strengthDiv.innerHTML = '🔴 Contraseña débil';
+                strengthDiv.className = 'password-strength strength-weak';
+            } else if (strength <= 4) {
+                strengthDiv.innerHTML = '🟡 Contraseña media';
+                strengthDiv.className = 'password-strength strength-medium';
+            } else {
+                strengthDiv.innerHTML = '🟢 Contraseña fuerte';
+                strengthDiv.className = 'password-strength strength-strong';
+            }
+            
+            return strength;
+        }
+        
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const nombre = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+            const terms = document.getElementById('terms-checkbox').checked;
+            
+            let isValid = true;
+            
+            // Validaciones
+            if (!nombre) {
+                document.getElementById('name-error').textContent = 'Ingresa tu nombre';
+                isValid = false;
+            } else {
+                document.getElementById('name-error').textContent = '';
+            }
+            
+            if (!email || !email.includes('@')) {
+                document.getElementById('email-error').textContent = 'Ingresa un correo válido';
+                isValid = false;
+            } else {
+                document.getElementById('email-error').textContent = '';
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('password-error').textContent = 'La contraseña debe tener al menos 6 caracteres';
+                isValid = false;
+            } else {
+                document.getElementById('password-error').textContent = '';
+            }
+            
+            if (password !== confirm) {
+                document.getElementById('confirm-error').textContent = 'Las contraseñas no coinciden';
+                isValid = false;
+            } else {
+                document.getElementById('confirm-error').textContent = '';
+            }
+            
+            if (!terms) {
+                mostrarNotificacion('Debes aceptar los términos y condiciones', 'error');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Verificar si el usuario ya existe
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            
+            if (users[email]) {
+                mostrarNotificacion('Este correo ya está registrado', 'error');
+                return;
+            }
+            
+            // Registrar nuevo usuario
+            users[email] = {
+                nombre: nombre,
+                password: password,
+                fechaRegistro: new Date().toISOString()
+            };
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Inicializar wallet para el nuevo usuario
+            const wallets = JSON.parse(localStorage.getItem('userWallets') || '{}');
+            wallets[email] = 100.00;
+            localStorage.setItem('userWallets', JSON.stringify(wallets));
+            
+            // Inicializar biblioteca vacía
+            const libraries = JSON.parse(localStorage.getItem('userLibraries') || '{}');
+            libraries[email] = [];
+            localStorage.setItem('userLibraries', JSON.stringify(libraries));
+            
+            mostrarNotificacion('¡Cuenta creada con éxito! Redirigiendo...', 'success');
+            
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+        }
+        
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const btn = input.nextElementSibling;
+            const icon = btn.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+        
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                top: 90px;
+                right: 20px;
+                background: ${tipo === 'success' ? '#00d68f' : '#ff4757'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 1002;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            `;
+            notif.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${mensaje}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+        
+        // ======================== USUARIO ========================
+        function loadUser() {
+            const savedUser = localStorage.getItem('currentUser');
+            const userGreeting = document.getElementById('user-greeting');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                if (userGreeting) userGreeting.textContent = `👋 ${user.nombre}`;
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                if (userGreeting) userGreeting.textContent = '';
+                if (loginBtn) loginBtn.style.display = 'block';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+        
+        // ======================== TEMA ========================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    
+                    const icon = themeBtn.querySelector('i');
+                    if (icon) {
+                        icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+                    }
+                });
+            }
+        }
+        
+        // ======================== MODAL CARRITO ========================
+        function initCartModal() {
+            const cartToggle = document.getElementById('cart-toggle');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCart = document.getElementById('close-cart');
+            
+            if (cartToggle && cartModal) {
+                cartToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    cartModal.classList.toggle('show');
+                    renderCartModal();
+                });
+                if (closeCart) {
+                    closeCart.addEventListener('click', () => cartModal.classList.remove('show'));
+                }
+                document.addEventListener('click', (e) => {
+                    if (cartModal.classList.contains('show') && 
+                        !cartModal.contains(e.target) && 
+                        !cartToggle.contains(e.target)) {
+                        cartModal.classList.remove('show');
+                    }
+                });
+            }
+        }
+        
+        // ======================== INICIALIZACIÓN ========================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCart();
+            loadUser();
+            initTheme();
+            initCartModal();
+            
+            // Event listener para el formulario
+            const registerForm = document.getElementById('register-form');
+            if (registerForm) {
+                registerForm.addEventListener('submit', handleRegister);
+            }
+            
+            // Event listener para verificar fuerza de contraseña
+            const passwordInput = document.getElementById('register-password');
+            if (passwordInput) {
+                passwordInput.addEventListener('input', (e) => {
+                    checkPasswordStrength(e.target.value);
+                });
+            }
+            
+            // Logout
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    localStorage.removeItem('currentUser');
+                    window.location.href = 'login.html';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
